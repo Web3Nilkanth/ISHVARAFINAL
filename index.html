@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ईश्वर वाच | Ishvara Vacha - Voice of the Divine</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+        
+        :root {
+            --primary: #c17817;
+            --secondary: #8b4513;
+            --accent: #ff6b35;
+            --dark: #2c1810;
+            --light: #fff8f0;
+            --parchment: #f4e8d8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background: linear-gradient(135deg, #2c1810 0%, #5d3a1a 50%, #2c1810 100%);
+            background-attachment: fixed;
+            color: var(--light);
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(193, 120, 23, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 107, 53, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .app-container {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header-om {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 4rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(193, 120, 23, 0.5);
+            animation: pulse 3s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+        
+        .title-sanskrit {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--accent), var(--primary));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s linear infinite;
+        }
+        
+        @keyframes shimmer {
+            to { background-position: 200% center; }
+        }
+        
+        .chat-container {
+            background: rgba(244, 232, 216, 0.95);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--primary);
+            border-radius: 24px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                0 0 50px rgba(193, 120, 23, 0.2);
+            position: relative;
+        }
+        
+        .chat-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--primary), var(--accent), var(--primary));
+            border-radius: 24px;
+            z-index: -1;
+            opacity: 0.3;
+            filter: blur(10px);
+        }
+        
+        .messages-area {
+            background: 
+                linear-gradient(rgba(244, 232, 216, 0.9), rgba(244, 232, 216, 0.9)),
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(139, 69, 19, 0.03) 2px, rgba(139, 69, 19, 0.03) 4px);
+        }
+        
+        .message {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+        
+        .message-user {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--light);
+            border-radius: 20px 20px 4px 20px;
+            box-shadow: 0 4px 15px rgba(193, 120, 23, 0.3);
+        }
+        
+        .message-assistant {
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--dark);
+            border: 1px solid var(--primary);
+            border-radius: 20px 20px 20px 4px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .verse-card {
+            background: linear-gradient(135deg, #fff8e7 0%, #ffe4b5 100%);
+            border-left: 4px solid var(--accent);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+            box-shadow: 0 4px 12px rgba(193, 120, 23, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .verse-card::before {
+            content: '॥';
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            font-size: 3rem;
+            color: rgba(193, 120, 23, 0.1);
+            font-family: 'Cinzel Decorative', cursive;
+        }
+        
+        .verse-card:hover {
+            transform: translateX(8px);
+            box-shadow: 0 8px 24px rgba(193, 120, 23, 0.3);
+        }
+        
+        .sanskrit-text {
+            font-family: 'EB Garamond', serif;
+            font-size: 1.25rem;
+            font-style: italic;
+            color: var(--secondary);
+            line-height: 1.8;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+        }
+        
+        .source-badge {
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(193, 120, 23, 0.3);
+        }
+        
+        .input-container {
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid var(--primary);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .input-container:focus-within {
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 0 4px rgba(193, 120, 23, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .input-field {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--dark);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+        }
+        
+        .input-field::placeholder {
+            color: rgba(44, 24, 16, 0.5);
+        }
+        
+        .ask-button {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none;
+            color: white;
+            font-family: 'Cinzel Decorative', cursive;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(193, 120, 23, 0.4);
+        }
+        
+        .ask-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(193, 120, 23, 0.6);
+        }
+        
+        .ask-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .sample-question {
+            background: rgba(193, 120, 23, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--dark);
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        
+        .sample-question:hover {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(193, 120, 23, 0.3);
+        }
+        
+        .loading-dots {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem;
+        }
+        
+        .loading-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        
+        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        .scroll-smooth {
+            scroll-behavior: smooth;
+        }
+        
+        .decorative-divider {
+            text-align: center;
+            margin: 1.5rem 0;
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+        
+        .thinking-indicator {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid var(--primary);
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-style: italic;
+            color: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+
+        function IshvaraVachaApp() {
+            const [messages, setMessages] = useState([
+                {
+                    role: 'assistant',
+                    content: 'नमस्ते 🙏 I am ईश्वर वाच (Ishvara Vacha) - the Voice of the Divine. I draw wisdom from the Bhagavad Gita, Upanishads, Vedas, and Advaita Vedanta teachings by searching authentic sources on the web. Ask me any question about life, dharma, karma, consciousness, or the path to Self-realization, and I shall provide you with guidance grounded in the sacred scriptures.',
+                    verses: []
+                }
+            ]);
+            const [input, setInput] = useState('');
+            const [loading, setLoading] = useState(false);
+            const [thinkingMessage, setThinkingMessage] = useState('');
+            const messagesEndRef = useRef(null);
+
+            const scrollToBottom = () => {
+                messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+            };
+
+            useEffect(() => {
+                scrollToBottom();
+            }, [messages]);
+
+            const sampleQuestions = [
+                "What is the true nature of the Self according to Advaita Vedanta?",
+                "How does the Bhagavad Gita explain the path to liberation?",
+                "What do the Upanishads teach about consciousness?",
+                "Explain the concept of Maya in Vedantic philosophy",
+                "How should I practice Nididhyasana for Self-realization?",
+                "What is the relationship between Atman and Brahman?"
+            ];
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                if (!input.trim() || loading) return;
+
+                const userMessage = { role: 'user', content: input };
+                setMessages(prev => [...prev, userMessage]);
+                const currentQuestion = input;
+                setInput('');
+                setLoading(true);
+                setThinkingMessage('Searching sacred scriptures...');
+
+                try {
+                    const response = await fetch('/api/ask', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ question: currentQuestion })
+                    });
+
+                    const data = await response.json();
+                    
+                    if (response.status === 401) {
+                        // API key error - use fallback
+                        const fallback = data.fallback_wisdom;
+                        setMessages(prev => [...prev, {
+                            role: 'assistant',
+                            content: fallback.answer + '\n\n⚠️ ' + data.message,
+                            verses: fallback.verses || []
+                        }]);
+                    } else {
+                        setMessages(prev => [...prev, {
+                            role: 'assistant',
+                            content: data.answer,
+                            verses: data.verses || []
+                        }]);
+                    }
+                } catch (error) {
+                    setMessages(prev => [...prev, {
+                        role: 'assistant',
+                        content: 'I apologize, but I encountered difficulty connecting to the knowledge repository. Please ensure the Flask server is running on localhost:5000.\n\nRun: python server.py',
+                        verses: []
+                    }]);
+                }
+
+                setLoading(false);
+                setThinkingMessage('');
+            };
+
+            const askSampleQuestion = (question) => {
+                setInput(question);
+            };
+
+            return (
+                <div className="min-h-screen app-container p-4 md:p-8">
+                    <div className="max-w-6xl mx-auto">
+                        {/* Header */}
+                        <div className="text-center mb-8">
+                            <div className="header-om mb-4">॥ ॐ ॥</div>
+                            <h1 className="title-sanskrit mb-3">
+                                ईश्वर वाच
+                            </h1>
+                            <p className="text-2xl mb-2" style={{color: 'var(--light)', fontFamily: 'Cinzel Decorative, cursive', letterSpacing: '2px'}}>
+                                ISHVARA VACHA
+                            </p>
+                            <p className="text-lg" style={{color: 'var(--parchment)', fontStyle: 'italic'}}>
+                                Voice of the Divine · Wisdom from the Sacred Scriptures
+                            </p>
+                            <div className="decorative-divider">❧ ❧ ❧</div>
+                            <p className="text-sm" style={{color: 'rgba(255, 248, 240, 0.7)'}}>
+                                Drawing from Bhagavad Gita · Upanishads · Vedas · Advaita Vedanta
+                            </p>
+                        </div>
+
+                        {/* Chat Container */}
+                        <div className="chat-container p-6 md:p-8 mb-6">
+                            {/* Messages */}
+                            <div className="messages-area h-[500px] overflow-y-auto mb-6 pr-2 scroll-smooth rounded-xl p-4">
+                                {messages.map((msg, idx) => (
+                                    <div key={idx} className={`message mb-6 ${msg.role === 'user' ? 'text-right' : ''}`}>
+                                        <div className={`inline-block max-w-[85%] ${
+                                            msg.role === 'user' 
+                                                ? 'message-user' 
+                                                : 'message-assistant'
+                                        } p-5 shadow-lg`}>
+                                            <div className="whitespace-pre-wrap leading-relaxed text-lg">
+                                                {msg.content}
+                                            </div>
+                                        </div>
+
+                                        {/* Verses */}
+                                        {msg.verses && msg.verses.length > 0 && (
+                                            <div className="mt-4 space-y-3">
+                                                {msg.verses.map((verse, vIdx) => (
+                                                    <div key={vIdx} className="verse-card">
+                                                        <div className="flex items-start justify-between mb-3">
+                                                            <span className="source-badge">
+                                                                {verse.source} {verse.reference}
+                                                            </span>
+                                                        </div>
+                                                        <p className="sanskrit-text mb-3">
+                                                            {verse.sanskrit}
+                                                        </p>
+                                                        <p className="text-base leading-relaxed" style={{color: 'var(--dark)'}}>
+                                                            {verse.translation}
+                                                        </p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+
+                                {loading && (
+                                    <div className="message">
+                                        <div className="inline-block thinking-indicator">
+                                            <div className="loading-dots">
+                                                <div className="loading-dot"></div>
+                                                <div className="loading-dot"></div>
+                                                <div className="loading-dot"></div>
+                                            </div>
+                                            <span>{thinkingMessage || 'Contemplating...'}</span>
+                                        </div>
+                                    </div>
+                                )}
+                                <div ref={messagesEndRef} />
+                            </div>
+
+                            {/* Sample Questions */}
+                            {messages.length === 1 && (
+                                <div className="mb-6">
+                                    <p className="text-base mb-3 font-semibold" style={{color: 'var(--secondary)'}}>
+                                        Explore these profound questions:
+                                    </p>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        {sampleQuestions.map((q, idx) => (
+                                            <button
+                                                key={idx}
+                                                onClick={() => askSampleQuestion(q)}
+                                                className="sample-question text-left"
+                                            >
+                                                {q}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Input Form */}
+                            <form onSubmit={handleSubmit} className="flex gap-3">
+                                <div className="input-container flex-1 flex items-center px-4">
+                                    <input
+                                        type="text"
+                                        value={input}
+                                        onChange={(e) => setInput(e.target.value)}
+                                        placeholder="Ask about dharma, moksha, consciousness, Self-realization..."
+                                        className="input-field flex-1 py-3"
+                                        disabled={loading}
+                                    />
+                                </div>
+                                <button
+                                    type="submit"
+                                    disabled={loading || !input.trim()}
+                                    className="ask-button px-8 py-3 text-lg"
+                                >
+                                    {loading ? 'Seeking...' : 'Ask'}
+                                </button>
+                            </form>
+                        </div>
+
+                        {/* Footer */}
+                        <div className="text-center" style={{color: 'var(--parchment)'}}>
+                            <div className="decorative-divider mb-3">✦ ✦ ✦</div>
+                            <p className="text-sm italic mb-2">
+                                "तत् त्वम् असि" - Tat Tvam Asi - That Thou Art
+                            </p>
+                            <p className="text-xs opacity-75">
+                                Wisdom flows from the eternal source · May truth illuminate your path
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<IshvaraVachaApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
